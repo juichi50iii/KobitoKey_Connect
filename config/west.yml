@@ -1,0 +1,46 @@
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: juichi50iii
+      url-base: https://github.com/juichi50iii
+    - name: zettaface
+      url-base: https://github.com/zettaface
+    - name: caksoylar
+      url-base: https://github.com/caksoylar
+    - name: badjeff
+      url-base: https://github.com/badjeff
+
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: v0.3
+      import: app/west.yml
+
+    - name: zmk-driver-paw3222
+      remote: juichi50iii
+      revision: main
+
+    # Arrow-torabo
+    - name: zmk-input-processor-keybind
+      remote: zettaface
+      revision: main
+
+    # LED
+    - name: zmk-rgbled-widget
+      remote: juichi50iii
+      revision: df84b0910872144d5360c93fd0fac261b50ad6e6
+
+    #　Axis-lock
+    - name: zmk-axis-lock
+      remote: juichi50iii
+      revision: main
+
+    # V156: 無印(KobitoKeyStd)のボールのセンサー。公開版(KobitoKey_QWERTY)と同じもの。
+    # 向きの補正(公開版の zmk-feature-sensor_rotation)は V157 から kc_ball が受け持つ
+    - name: zmk-pmw3610-driver
+      remote: badjeff
+      revision: zmk-0.3
+
+  self:
+    path: config

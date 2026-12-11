@@ -1,0 +1,11 @@
+/ {
+    chosen {
+        kobitokey,connect-uart = &kobitokey_connect_uart;
+    };
+};
+
+&zephyr_udc0 {
+    kobitokey_connect_uart: kobitokey_connect_uart {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};

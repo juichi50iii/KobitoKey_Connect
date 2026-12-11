@@ -1,0 +1,14 @@
+description: |
+  ZMK's temp-layer input processor, except that the keys which keep the layer
+  are not listed: any key the layer gives something other than &trans keeps it.
+  Cells: <layer timeout-ms>.
+
+compatible: "kobitokey,input-processor-auto-layer"
+
+include: ip_two_param.yaml
+
+properties:
+  require-prior-idle-ms:
+    type: int
+    required: false
+    default: 0

@@ -1,0 +1,11 @@
+file_format: "1"
+id: KobitoKeyStd
+name: KobitoKey (無印)
+type: shield
+url: https://github.com/juichi50iii/KobitoKey_QWERTY
+requires: [seeeduino_xiao_ble]
+features:
+  - keys
+siblings:
+  - KobitoKeyStd_left
+  - KobitoKeyStd_right

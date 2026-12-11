@@ -1,0 +1,366 @@
+/*
+ * 小人キー改・超小人キー 公開版キーマップ(コビトコネクト対応)
+ *
+ * BASE の短押しは小人キー(無印)の公開版と同じ QWERTY。長押しと、BASE 以外のレイヤーの
+ * 組み立ては、作者が使っている超小人キーのキーマップに合わせてある。
+ *   0 BASE / 1 NUMBER / 2 FUNCTION / 3 MOUSE / 4 SCROLL / 5 FINE SCROLL / 6 BLE接続
+ *   7〜11 はコビトコネクトの「レイヤーを足す」用の空き
+ * 無印(KobitoKeyStd.keymap)もキーの並びは同じ。
+ */
+#include <input/processors.dtsi>
+#include <behaviors/rgbled_widget.dtsi>
+/* V278: ZMK の動きは、キーマップで使っていないと消される(/omit-if-no-ref/)。コビトコネクトで
+ * Caps Word・ワンショット・送り先の切り替え・書き込みモードなどを後から割り当てられるよう、全部残す */
+#define ZMK_BEHAVIORS_KEEP_ALL
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/pointing.h>
+
+/ {
+    /*
+     * ジェスチャーパッド。
+     *
+     * gesture_left / gesture_right の中に zone1, zone2, ... と書いた数が、
+     * そのままパッドの分割数になる(1〜5)。zone1 が一番上で、下へ順に並べる。
+     * 解除の長押しをした位置のゾーンが、解除後に使われる。
+     *
+     * 各ゾーンの書き方:
+     *
+     *   zoneN {
+     *       mode = "step";                          // 省略すると "step"
+     *       unlock = "slide";                       // 省略すると "slide"
+     *       bindings = <上げ 下げ ダブルタップ>;   // ちょうど3つ。使わないものは &none
+     *       led-color = <3>;                        // 省略すると上から緑・黄・赤・マゼンタ・青
+     *   };
+     *
+     * unlock(解除のしかた):
+     *   "slide"  長押し(0.4秒)でゾーンが決まって振動1発 → 2秒以内にはじくと解除。
+     *            握っただけでは解除されない(誤爆よけ)
+     *   "hold"   長押し(0.4秒)だけで解除。"ptt" なら解除と同時に話し始める
+     *
+     * mode = "scroll" のゾーンは、マウスのホイールを直接動かすので、bindings を
+     * 書かなくてよい(書けば、3つ目がダブルタップになる)。
+     *
+     * mode:
+     *   "step"       なぞった量だけ、目盛りごとに連続して出す(音量など)。
+     *                はじいても何も足さない
+     *   "flick"      1回のスワイプで1回だけ出す(曲送りなど)
+     *   "step-flip"  "step" と同じ動きに、はじいて離したとき一気に数段足す動きを
+     *                加える。はじきの有無だけが "step" との違い
+     *   "scroll"     なぞった量だけ、マウスのホイールを直接動かす
+     *   "tap"        このゾーンで解除すると、パッド全体が選択肢の数に分かれ、長押しして
+     *                振動が入ったとき、触れた場所の選択肢(bindings が上から順)を入力する
+     *                (ダブルタップで double-bindings)
+     *   "cycle"      選択肢をフリックで順に切り替える(上へ=次、下へ=前)。ダブルタップで
+     *                反対側(double-bindings)と元を行き来する
+     *   "ptt"        押して話す。解除すると、パッド全体が1つのボタンになり、0.6秒押さえると
+     *                bindings の1つ目(開始)、離すと2つ目(終了)を送る
+     *
+     * 「上げ」は、パッドを物理的に上へなぞった向き(右手・左手とも同じ)。
+     * led-color は bit0 赤, bit1 緑, bit2 青(1=赤 2=緑 3=黄 4=青 5=マゼンタ 6=水色 7=白)。
+     */
+    gesture_left: gesture_left {
+        compatible = "kobitokey,gesture-zones";
+
+        zone1 {
+            /* 輝度 */
+            mode = "step";
+            unlock = "slide";
+            bindings = <&kp C_BRI_UP &kp C_BRI_DN &none>;
+        };
+        zone2 {
+            /* 音量(ダブルタップでミュート) */
+            mode = "step";
+            unlock = "slide";
+            bindings = <&kp C_VOL_UP &kp C_VOL_DN &kp C_MUTE>;
+        };
+    };
+
+    gesture_right: gesture_right {
+        compatible = "kobitokey,gesture-zones";
+
+        zone1 {
+            /* 曲送り(1回のスワイプで1曲、ダブルタップで再生/停止) */
+            mode = "flick";
+            unlock = "slide";
+            bindings = <&kp C_NEXT &kp C_PREV &kp C_PP>;
+        };
+        zone2 {
+            /*
+             * 音声入力(押して話す)。このゾーンで解除すると、パッド全体が1つのボタンになる。
+             * 解除は長押しだけ(unlock = "hold")。長押しで解除されると同時に、振動1発で
+             * 音声入力が始まる → 話す → 指を離す → 振動2連打で終わる。2回目以降の触れは
+             * 0.6秒押さえると始まる。
+             *
+             * macOS の音声入力(Dictation)は、開始も終了も同じキー(C_VOICE_COMMAND、
+             * Apple のキーボードのマイクのキーと同じ)で切り替わる。今いるアプリに入力する。
+             * 先に Claude のアプリを前に出してから始めたいなら、1つ目を &voice_claude にする
+             * (下の behaviors。Mac のショートカットの設定が要る)。
+             * Windows なら <&kp LG(H) &kp LG(H) &none>(Win+H の音声入力)。
+             * 3つ目はダブルタップ: 話し終わってからダブルタップで送信(Enter)。
+             */
+            mode = "ptt";
+            unlock = "hold";
+            bindings = <&kp C_VOICE_COMMAND &kp C_VOICE_COMMAND &kp RET>;
+        };
+    };
+};
+
+/ {
+    /*
+     * V145: レイヤーごとのパッドの最初の値(コビトコネクトの「このレイヤーだけ」と同じ)。
+     * 子ノード1つが、1つのレイヤーの片手のパッド(いつも1区画・ロックなし)。最大6つ。
+     *   layer = そのレイヤーの番号、side = "right" / "left"
+     *   mode / bindings / unlock / led-color は gesture_right の zone と同じ書き方
+     */
+    gesture_layers: gesture_layers {
+        compatible = "kobitokey,gesture-layer-pads";
+
+        scroll_right {
+            /* SCROLL(4)の右手: 音量(ダブルタップでミュート) */
+            layer = <4>;
+            side = "right";
+            mode = "step";
+            unlock = "slide";
+            led-color = <2>;
+            bindings = <&kp C_VOL_UP &kp C_VOL_DN &kp C_MUTE>;
+        };
+    };
+};
+
+/*
+ * 長押しを付けたキー(&lt・&mt)はどれも、タップしてから 0.2 秒以内にもう一度押して
+ * 押さえると、長押しにならずタップの連打になる(Space の lt2_space_repeat と同じ
+ * quick-tap)。例: F をトンと押してすぐ押さえると、レイヤー6でなく F が連打される。
+ * ZMK の既定は quick-tap なし(-1)なので、ここで全部の &lt / &mt に入れる。
+ */
+&lt {
+    quick-tap-ms = <200>;
+};
+
+&mt {
+    quick-tap-ms = <200>;
+};
+
+/ {
+    combos {
+        compatible = "zmk,combos";
+
+        combo_eisu {
+            timeout-ms = <50>;
+            key-positions = <12 13>;
+            bindings = <&kp LANG2>;
+        };
+
+        combo_kana {
+            timeout-ms = <50>;
+            key-positions = <16 17>;
+            bindings = <&kp LANG1>;
+        };
+
+        combo_esc {
+            timeout-ms = <50>;
+            key-positions = <0 1>;
+            bindings = <&kp ESC>;
+        };
+
+        combo_tab {
+            timeout-ms = <50>;
+            key-positions = <10 11>;
+            bindings = <&kp TAB>;
+        };
+
+        /* V145: 32+37 を押している間、BLE接続のレイヤー(6)。 */
+        combo_ble {
+            timeout-ms = <50>;
+            key-positions = <32 37>;
+            bindings = <&mo 6>;
+        };
+    };
+
+    behaviors {
+        td0: tap_dance_0 {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kp LCMD>, <&to 0>;
+        };
+
+        lt2_space_repeat: lt2_space_repeat {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <200>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        /*
+         * 音声入力の開始の別の形(公開版の最初の割り当てでは使っていない。パッドの音声入力の1つ目を
+         * &voice_claude にすると使える)。Claude のアプリを前に出して
+         * から、音声入力を始める。話した文字が Claude の入力欄に入る。
+         * Ctrl+Option+Command+C は、Mac のショートカットアプリで「App を開く: Claude」に
+         * 割り当てておく。待ち時間(300ms)は、アプリが前に出きる前に音声入力が始まる
+         * ようなら延ばす。
+         */
+        voice_claude: voice_claude {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings
+                = <&macro_tap &kp LC(LA(LG(C)))>
+                , <&macro_wait_time 300>
+                , <&macro_tap &kp C_VOICE_COMMAND>
+                ;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            /* 公開版: 短押しは無印(QWERTY)と同じ。長押しの場所は自分用(超)と同じ位置:
+             * Y(5)= FINE SCROLL・P(9)= SCROLL・J(16)= NUMBER・K(17)= FUNCTION・
+             * スペース = FUNCTION・Enter = NUMBER・左Alt(31)と右Shift(38)= NUMBER・/ = 右Alt */
+            bindings = <
+&kp Q      &kp W       &kp E     &kp R                      &kp T      &lt 5 Y   &kp U        &kp I        &kp O      &lt 4 P
+&kp A      &kp S       &kp D     &kp F                      &kp G      &kp H     &lt 1 J      &lt 2 K      &kp L      &kp SEMI
+&kp Z      &kp X       &kp C     &kp V                      &kp B      &kp N     &kp M        &kp COMMA    &kp DOT    &kp APOS
+&kp LSHFT  &lt 1 LALT  &kp LCMD  &lt2_space_repeat 2 SPACE  &kp LCTRL  &kp BSPC  &lt 1 ENTER  &kp RSHFT    &lt 1 RSHFT  &mt RALT SLASH
+            >;
+        };
+
+        layer1 {
+            label = "NUMBER";
+            bindings = <
+&kp N0     &kp N1  &kp N2    &kp N3     &trans     &kp MINUS  &trans     &kp UP    &kp RG(T)  &kp RG(R)
+&kp EQUAL  &kp N4  &kp N5    &kp N6     &kp APOS   &kp PLUS   &kp LEFT   &kp DOWN  &kp RIGHT  &kp RG(N)
+&trans     &kp N7  &kp N8    &kp N9     &kp SEMI   &kp ASTRK  &kp SLASH  &kp LBKT  &kp RBKT   &kp RG(L)
+&kp LSHFT  &trans  &kp LCMD  &kp LSHFT  &kp LCTRL  &trans     &trans     &trans    &trans     &trans
+            >;
+        };
+
+        layer2 {
+            label = "FUNCTION";
+            bindings = <
+&kp F1   &kp F2   &kp F3   &kp F4   &kp F5   &trans   &trans          &trans          &trans          &trans
+&kp F6   &kp F7   &kp F8   &kp F9   &kp F10  &trans   &kp LG(F2)      &kp LG(F1)      &kp LG(F3)      &trans
+&kp F11  &kp F12  &kp F13  &kp F14  &kp F15  &trans   &kp LG(LS(F2))  &kp LG(LS(F1))  &kp LG(LS(F3))  &trans
+&kp F16  &kp F17  &trans   &trans   &trans   &kp DEL  &trans          &trans          &trans          &trans
+            >;
+        };
+
+        layer3 {
+            label = "MOUSE";
+            bindings = <
+&trans     &trans  &trans  &trans    &trans  &trans  &mkp MB1  &mkp MB3  &mkp MB2  &mo 4
+&trans     &trans  &trans  &trans    &trans  &trans  &trans    &trans    &trans    &trans
+&trans     &trans  &trans  &trans    &trans  &trans  &trans    &trans    &trans    &trans
+&kp LSHFT  &trans  &td0    &kp LALT  &trans  &trans  &trans    &trans    &mo 5     &kp RALT
+            >;
+        };
+
+        layer4 {
+            label = "SCROLL";
+            bindings = <
+&kp C_VOL_UP  &kp C_BRI_UP  &trans  &trans  &trans  &trans  &trans  &kp RALT  &kp RSHFT  &trans
+&kp C_VOL_DN  &kp C_BRI_DN  &trans  &trans  &trans  &trans  &trans  &trans    &trans     &trans
+&kp C_MUTE    &trans        &trans  &trans  &trans  &trans  &trans  &trans    &trans     &trans
+&kp LSHFT     &trans        &trans  &trans  &trans  &kp LG(LBKT)  &kp LG(RBKT)  &trans    &trans     &trans
+            >;
+        };
+
+        layer5 {
+            label = "FINE SCROLL";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        layer6 {
+            label = "BLE接続";
+            bindings = <
+&bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &trans  &trans  &trans  &trans  &trans
+&trans        &trans        &trans        &trans        &bt BT_CLR      &trans  &trans  &trans  &trans  &trans
+&trans        &trans        &trans        &trans        &bt BT_CLR_ALL  &trans  &trans  &trans  &trans  &trans
+&trans        &trans        &trans        &trans        &trans          &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        /* ここから下は、コビトコネクトの「レイヤーを足す」用の空き(status = "reserved")。
+         * 足すまでは無いのと同じ。 */
+
+        layer7 {
+            status = "reserved";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        layer8 {
+            status = "reserved";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        layer9 {
+            status = "reserved";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        layer10 {
+            status = "reserved";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        layer11 {
+            status = "reserved";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+    };
+};
+
+/* V279 ドラッグロック(設定): 左クリックを決まった時間より長く押すと、離しても押したまま。
+ * 次に左クリックを押すと離れる。オフ(0 ms)が最初の値で、コビトコネクトのトラックボールの画面で
+ * オンにする(src/kobitokey_click_lock.c)。クリックの入力(&mkp)の通り道に挟む。 */
+/ {
+    kc_click_lock: kc_click_lock {
+        compatible = "kobitokey,input-processor-click-lock";
+        #input-processor-cells = <0>;
+        /* V292: 最初の値。押したままになるまでの ms(0 = オフ)と、効くボタン(1 左 / 2 右 / 4 中 の和)。
+         * ここを変えたファームを入れると、ページで保存した分は捨ててこの値になる */
+        lock-ms = <0>;
+        buttons = <1>;
+    };
+};
+
+&mkp_input_listener {
+    input-processors = <&kc_click_lock>;
+};

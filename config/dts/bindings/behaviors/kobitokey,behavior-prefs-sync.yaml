@@ -1,0 +1,10 @@
+description: |
+  Carries the buzz and LED settings from the right half (which the settings
+  page talks to) to the left. Never bound to a key: ZMK's split link can only
+  invoke a behavior on the other half by name, so the message is shaped as
+  one. Each call holds 11 bytes of the settings, in param1 (top 3 bytes),
+  param2 and the position.
+
+compatible: "kobitokey,behavior-prefs-sync"
+
+include: two_param.yaml

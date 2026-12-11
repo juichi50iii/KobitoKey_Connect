@@ -1,0 +1,52 @@
+description: |
+  V145: レイヤーごとのパッドの最初の値(コビトコネクトの「このレイヤーだけ」と同じ)。
+  子ノード1つが、1つのレイヤーの片手のパッド。いつも1区画で、ロックなし(触れたらすぐ使える)。
+  最大6つ(KOBITOKEY_PAD_LAYER_SLOTS)。ページで保存した値があれば、そちらが優先。
+
+  gesture_layers { scroll_right { layer = <4>; side = "right"; mode = "step";
+                   bindings = <&kp C_VOL_UP &kp C_VOL_DN &kp C_MUTE>; }; };
+
+compatible: "kobitokey,gesture-layer-pads"
+
+child-binding:
+  description: 1つのレイヤーの、片手のパッド(1区画)
+
+  properties:
+    layer:
+      type: int
+      required: true
+      description: このパッドを使うレイヤーの番号(1〜)
+    side:
+      type: string
+      default: "right"
+      enum:
+        - "right"
+        - "left"
+      description: どちらの手のパッドか
+    bindings:
+      type: phandle-array
+      required: true
+      description: ちょうど3つ。順に「上げ」「下げ」「ダブルタップ」。使わないものは &none。
+    mode:
+      type: string
+      default: "step"
+      enum:
+        - "step"
+        - "flick"
+        - "step-flip"
+        - "scroll"
+        - "tap"
+        - "cycle"
+        - "ptt"
+      description: kobitokey,gesture-zones の mode と同じ。
+    unlock:
+      type: string
+      default: "slide"
+      enum:
+        - "slide"
+        - "hold"
+      description: 1区画のレイヤーのパッドではロックなしなので使わない(ページと値をそろえるためだけ)。
+    led-color:
+      type: int
+      default: 0
+      description: 1区画のレイヤーのパッドでは LED を点けないので使わない(ページと値をそろえるためだけ)。

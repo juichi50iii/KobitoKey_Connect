@@ -1,0 +1,139 @@
+description: |
+  KobitoKey ball tuning whose values can be changed while running (from the
+  settings page) and are kept in settings. Replaces the accel processor and
+  the scroll scalers. Each array holds [right, left].
+
+  Cells: <side role>. side 0 = right, 1 = left. role 0 = cursor (speed and
+  acceleration), 1 = scroll, 2 = fine scroll (scroll made 2.5 times heavier),
+  3 = route (the role from the layers), 4 = rotate (the angle set from the
+  page; put it first, before any axis swap).
+
+compatible: "kobitokey,input-processor-ball"
+
+include: ip_two_param.yaml
+
+properties:
+  axis-lock:
+    type: phandle
+    required: true
+    description: the axis lock processor, run only while straight-lock is on
+  hw-rotation:
+    type: array
+    description: |
+      rotation-angle each sensor driver already applies, as the driver takes it
+      (the left sensor faces the other way, so its angle is negative)
+  rotation:
+    type: array
+    description: |
+      starting angle as the page shows it, both positive; the left one is
+      negated before it is compared with hw-rotation. The rotate role
+      re-reports on the input devices chosen as kobitokey,ball-right and
+      kobitokey,ball-left.
+  mount-invert:
+    type: array
+    description: |
+      how each sensor is mounted, as the axes the cursor flips: bit0 X, bit1 Y.
+      Scroll flips X once more and keys Y once more. Left out: <1 2>, the
+      KobitoKey with the haptic motor.
+  hw-cpi:
+    type: array
+    required: true
+    description: cpi each sensor is actually set to; cpi below is reached by scaling
+  cpi:
+    type: array
+    required: true
+  accel:
+    type: array
+    required: true
+  slow-speed:
+    type: array
+    required: true
+  fast-speed:
+    type: array
+    required: true
+  slow-gain:
+    type: array
+    required: true
+    description: per-mille
+  fast-gain:
+    type: array
+    required: true
+    description: per-mille
+  curve-exponent:
+    type: array
+    required: true
+  idle-ms:
+    type: int
+    default: 120
+  scroll-x:
+    type: array
+    required: true
+    description: sideways scroll divisor (1/x)
+  scroll-y:
+    type: array
+    required: true
+  scroll-invert-x:
+    type: array
+    required: true
+  scroll-invert-y:
+    type: array
+    required: true
+  scroll-no-x:
+    type: array
+    required: true
+  straight-lock:
+    type: array
+    required: true
+  tick:
+    type: array
+    required: true
+    description: keys mode, movement per key (after 1/15)
+  auto-layer:
+    type: int
+    default: -1
+    description: layer the ball turns on when it moves (kc_auto_layer), -1 none
+  auto-ms:
+    type: int
+    default: 5000
+  haptic-scroll:
+    type: int
+    default: 1
+    description: buzz from the right ball while scrolling or pressing keys
+
+child-binding:
+  description: |
+    What the balls do on one layer. Arrays are <right left>. mode: 0 same as
+    the layer below, 1 cursor, 2 scroll, 3 keys, 4 off. The numbers stand in
+    for the whole-ball ones on this layer; 0 means not set here (accel and
+    straight-lock: 1 off, 2 on).
+  properties:
+    layer:
+      type: int
+      required: true
+    mode:
+      type: array
+      required: true
+    cpi:
+      type: array
+    accel:
+      type: array
+    straight-lock:
+      type: array
+    scroll-x:
+      type: array
+    scroll-y:
+      type: array
+    tick:
+      type: array
+      description: keys mode, movement per key (after 1/15)
+    right-bindings:
+      type: phandle-array
+      specifier-space: binding
+      description: keys mode, <left right down up>
+    left-bindings:
+      type: phandle-array
+      specifier-space: binding
+    haptic-off:
+      type: boolean
+    led:
+      type: int

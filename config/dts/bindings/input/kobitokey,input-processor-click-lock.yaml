@@ -1,0 +1,19 @@
+description: |
+  Drag lock as a setting. Hold a click longer than the set time and it
+  stays down after you let go; the next press of the same button lets it go.
+  The page (KobitoKey Connect) changes it; the values here are where it
+  starts, and a firmware with other values here drops what the page saved.
+
+compatible: "kobitokey,input-processor-click-lock"
+
+include: ip_zero_param.yaml
+
+properties:
+  lock-ms:
+    type: int
+    default: 0
+    description: Hold time in ms before the click stays down (0 = off, up to 3000).
+  buttons:
+    type: int
+    default: 1
+    description: Which clicks it works on. Bit 0 left, bit 1 right, bit 2 middle.

@@ -1,0 +1,6 @@
+# V156: 無印の小人キー(XIAO nRF52840・PMW3610・親機は左手)。超改と同じコードを使うための機種。
+config SHIELD_KOBITOKEY_STD_LEFT
+    def_bool $(shields_list_contains,KobitoKeyStd_left)
+
+config SHIELD_KOBITOKEY_STD_RIGHT
+    def_bool $(shields_list_contains,KobitoKeyStd_right)
