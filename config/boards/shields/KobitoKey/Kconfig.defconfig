@@ -1,7 +1,9 @@
-# 右（central）
-if SHIELD_KOBITOKEY_RIGHT
+# 左(central)
+if SHIELD_KOBITOKEY_LEFT
 config ZMK_KEYBOARD_NAME
-    default "Cho KobitoKey"
+    default "KobitoKey"
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
 endif
 
 # 左右共通
@@ -12,6 +14,7 @@ config ZMK_POINTING
     default y
 config SPI
     default y
-config PAW3222
-    default y
+# 超改の部品(VBUS の検出)は無印に無い
+config KOBITOKEY_VBUS_SENSE
+    default n
 endif

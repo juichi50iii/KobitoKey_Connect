@@ -1,3 +1,4 @@
+# 無印の小人キー(XIAO nRF52840・PMW3610・親機は左手)。超改(KobitoKeyChoKai)と同じコードを使う。
 config SHIELD_KOBITOKEY_LEFT
     def_bool $(shields_list_contains,KobitoKey_left)
 

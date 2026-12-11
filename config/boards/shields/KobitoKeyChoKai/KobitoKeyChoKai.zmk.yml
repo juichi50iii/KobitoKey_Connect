@@ -1,0 +1,8 @@
+file_format: "1"
+id: KobitoKeyChoKai
+name: 超小人キー・小人キー改
+type: shield
+url: https://github.com/juichi50iii/KobitoKey_Connect
+requires: [seeeduino_xiao_ble]
+features:
+  - keys

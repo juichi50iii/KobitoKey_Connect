@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [cho, kai, std, reset]
+        target: [cho, kai, muji, reset]
     name: Build ${{ matrix.target }}
     steps:
       - name: Checkout

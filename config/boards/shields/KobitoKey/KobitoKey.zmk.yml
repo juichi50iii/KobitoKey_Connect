@@ -1,8 +1,11 @@
 file_format: "1"
 id: KobitoKey
-name: KobitoKey
+name: 小人キー(無印)
 type: shield
-url: https://github.com/juichi50iii/zmk-config-Kobitokey
+url: https://github.com/juichi50iii/KobitoKey_Connect
 requires: [seeeduino_xiao_ble]
 features:
   - keys
+siblings:
+  - KobitoKey_left
+  - KobitoKey_right

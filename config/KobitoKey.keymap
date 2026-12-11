@@ -1,14 +1,14 @@
 /*
- * 小人キー改・超小人キー 公開版キーマップ(コビトコネクト対応)
+ * 小人キー(無印) 公開版キーマップ(コビトコネクト対応)
  *
  * BASE の短押しは小人キー(無印)の公開版と同じ QWERTY。長押しと、BASE 以外のレイヤーの
  * 組み立ては、作者が使っている超小人キーのキーマップに合わせてある。
  *   0 BASE / 1 NUMBER / 2 FUNCTION / 3 MOUSE / 4 SCROLL / 5 FINE SCROLL / 6 BLE接続
  *   7〜11 はコビトコネクトの「レイヤーを足す」用の空き
- * 無印(KobitoKeyStd.keymap)もキーの並びは同じ。
+ * 改・超(KobitoKeyChoKai.keymap)とキーの並びは同じ。ジェスチャーパッドと振動は無い。
  */
+/* 無印の小人キーのキー配置(超・改と同じ並び+空きレイヤー) */
 #include <input/processors.dtsi>
-#include <behaviors/rgbled_widget.dtsi>
 /* ZMK の動きは、キーマップで使っていないと消される(/omit-if-no-ref/)。コビトコネクトで
  * Caps Word・ワンショット・送り先の切り替え・書き込みモードなどを後から割り当てられるよう、全部残す */
 #define ZMK_BEHAVIORS_KEEP_ALL
@@ -17,122 +17,10 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
-/ {
-    /*
-     * ジェスチャーパッド。
-     *
-     * gesture_left / gesture_right の中に zone1, zone2, ... と書いた数が、
-     * そのままパッドの分割数になる(1〜5)。zone1 が一番上で、下へ順に並べる。
-     * 解除の長押しをした位置のゾーンが、解除後に使われる。
-     *
-     * 各ゾーンの書き方:
-     *
-     *   zoneN {
-     *       mode = "step";                          // 省略すると "step"
-     *       unlock = "slide";                       // 省略すると "slide"
-     *       bindings = <上げ 下げ ダブルタップ>;   // ちょうど3つ。使わないものは &none
-     *       led-color = <3>;                        // 省略すると上から緑・黄・赤・マゼンタ・青
-     *   };
-     *
-     * unlock(解除のしかた):
-     *   "slide"  長押し(0.4秒)でゾーンが決まって振動1発 → 2秒以内にはじくと解除。
-     *            握っただけでは解除されない(誤爆よけ)
-     *   "hold"   長押し(0.4秒)だけで解除。"ptt" なら解除と同時に話し始める
-     *
-     * mode = "scroll" のゾーンは、マウスのホイールを直接動かすので、bindings を
-     * 書かなくてよい(書けば、3つ目がダブルタップになる)。
-     *
-     * mode:
-     *   "step"       なぞった量だけ、目盛りごとに連続して出す(音量など)。
-     *                はじいても何も足さない
-     *   "flick"      1回のスワイプで1回だけ出す(曲送りなど)
-     *   "step-flip"  "step" と同じ動きに、はじいて離したとき一気に数段足す動きを
-     *                加える。はじきの有無だけが "step" との違い
-     *   "scroll"     なぞった量だけ、マウスのホイールを直接動かす
-     *   "tap"        このゾーンで解除すると、パッド全体が選択肢の数に分かれ、長押しして
-     *                振動が入ったとき、触れた場所の選択肢(bindings が上から順)を入力する
-     *                (ダブルタップで double-bindings)
-     *   "cycle"      選択肢をフリックで順に切り替える(上へ=次、下へ=前)。ダブルタップで
-     *                反対側(double-bindings)と元を行き来する
-     *   "ptt"        押して話す。解除すると、パッド全体が1つのボタンになり、0.6秒押さえると
-     *                bindings の1つ目(開始)、離すと2つ目(終了)を送る
-     *
-     * 「上げ」は、パッドを物理的に上へなぞった向き(右手・左手とも同じ)。
-     * led-color は bit0 赤, bit1 緑, bit2 青(1=赤 2=緑 3=黄 4=青 5=マゼンタ 6=水色 7=白)。
-     */
-    gesture_left: gesture_left {
-        compatible = "kobitokey,gesture-zones";
-
-        zone1 {
-            /* 輝度 */
-            mode = "step";
-            unlock = "slide";
-            bindings = <&kp C_BRI_UP &kp C_BRI_DN &none>;
-        };
-        zone2 {
-            /* 音量(ダブルタップでミュート) */
-            mode = "step";
-            unlock = "slide";
-            bindings = <&kp C_VOL_UP &kp C_VOL_DN &kp C_MUTE>;
-        };
-    };
-
-    gesture_right: gesture_right {
-        compatible = "kobitokey,gesture-zones";
-
-        zone1 {
-            /* 曲送り(1回のスワイプで1曲、ダブルタップで再生/停止) */
-            mode = "flick";
-            unlock = "slide";
-            bindings = <&kp C_NEXT &kp C_PREV &kp C_PP>;
-        };
-        zone2 {
-            /*
-             * 音声入力(押して話す)。このゾーンで解除すると、パッド全体が1つのボタンになる。
-             * 解除は長押しだけ(unlock = "hold")。長押しで解除されると同時に、振動1発で
-             * 音声入力が始まる → 話す → 指を離す → 振動2連打で終わる。2回目以降の触れは
-             * 0.6秒押さえると始まる。
-             *
-             * macOS の音声入力(Dictation)は、開始も終了も同じキー(C_VOICE_COMMAND、
-             * Apple のキーボードのマイクのキーと同じ)で切り替わる。今いるアプリに入力する。
-             * 先に Claude のアプリを前に出してから始めたいなら、1つ目を &voice_claude にする
-             * (下の behaviors。Mac のショートカットの設定が要る)。
-             * Windows なら <&kp LG(H) &kp LG(H) &none>(Win+H の音声入力)。
-             * 3つ目はダブルタップ: 話し終わってからダブルタップで送信(Enter)。
-             */
-            mode = "ptt";
-            unlock = "hold";
-            bindings = <&kp C_VOICE_COMMAND &kp C_VOICE_COMMAND &kp RET>;
-        };
-    };
-};
-
-/ {
-    /*
-     * レイヤーごとのパッドの最初の値(コビトコネクトの「このレイヤーだけ」と同じ)。
-     * 子ノード1つが、1つのレイヤーの片手のパッド(いつも1区画・ロックなし)。最大6つ。
-     *   layer = そのレイヤーの番号、side = "right" / "left"
-     *   mode / bindings / unlock / led-color は gesture_right の zone と同じ書き方
-     */
-    gesture_layers: gesture_layers {
-        compatible = "kobitokey,gesture-layer-pads";
-
-        scroll_right {
-            /* SCROLL(4)の右手: 音量(ダブルタップでミュート) */
-            layer = <4>;
-            side = "right";
-            mode = "step";
-            unlock = "slide";
-            led-color = <2>;
-            bindings = <&kp C_VOL_UP &kp C_VOL_DN &kp C_MUTE>;
-        };
-    };
-};
-
 /*
- * 長押しを付けたキー(&lt・&mt)はどれも、タップしてから 0.2 秒以内にもう一度押して
- * 押さえると、長押しにならずタップの連打になる(Space の lt2_space_repeat と同じ
- * quick-tap)。例: F をトンと押してすぐ押さえると、レイヤー6でなく F が連打される。
+ * 超改(KobitoKeyChoKai.keymap)と同じく、長押しを付けたキー
+ * (&lt・&mt)はどれも、タップしてから 0.2 秒以内にもう一度押して押さえると、長押しにならずタップの連打になる
+ * (quick-tap)。例: Space をトンと押してすぐ押さえると、レイヤー2でなく Space が連打される。
  * ZMK の既定は quick-tap なし(-1)なので、ここで全部の &lt / &mt に入れる。
  */
 &lt {
@@ -194,26 +82,6 @@
             tapping-term-ms = <200>;
             quick-tap-ms = <200>;
             bindings = <&mo>, <&kp>;
-        };
-
-        /*
-         * 音声入力の開始の別の形(公開版の最初の割り当てでは使っていない。パッドの音声入力の1つ目を
-         * &voice_claude にすると使える)。Claude のアプリを前に出して
-         * から、音声入力を始める。話した文字が Claude の入力欄に入る。
-         * Ctrl+Option+Command+C は、Mac のショートカットアプリで「App を開く: Claude」に
-         * 割り当てておく。待ち時間(300ms)は、アプリが前に出きる前に音声入力が始まる
-         * ようなら延ばす。
-         */
-        voice_claude: voice_claude {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <30>;
-            tap-ms = <30>;
-            bindings
-                = <&macro_tap &kp LC(LA(LG(C)))>
-                , <&macro_wait_time 300>
-                , <&macro_tap &kp C_VOICE_COMMAND>
-                ;
         };
     };
 

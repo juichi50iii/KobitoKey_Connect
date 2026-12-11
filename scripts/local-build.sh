@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 手元の docker でビルドする。中身の手順は scripts/build.sh(GitHub のビルドと同じもの)。
-#   scripts/local-build.sh cho kai std reset   (何も書かなければ all)
+#   scripts/local-build.sh cho kai muji reset   (何も書かなければ all)
 #   できた .uf2 は ./firmware/ に置く(OUT_DIR で変えられる)
 set -euo pipefail
 

@@ -16,9 +16,9 @@ USB か Bluetooth でつないで変えられます(ファームを作り直さ�
 
 | 機種 | 右手 | 左手 | 親機(コビトコネクトの USB をつなぐ側) |
 |---|---|---|---|
-| 超小人キー | `KobitoKey_cho_right.uf2` | `KobitoKey_cho_left.uf2` | 右手 |
-| 小人キー改 | `KobitoKey_kai_right.uf2` | `KobitoKey_kai_left.uf2` | 右手 |
-| 小人キー(無印) | `KobitoKey_std_right.uf2` | `KobitoKey_std_left.uf2` | 左手 |
+| 超小人キー | `KobitoKeyCho_right.uf2` | `KobitoKeyCho_left.uf2` | 右手 |
+| 小人キー改 | `KobitoKeyKai_right.uf2` | `KobitoKeyKai_left.uf2` | 右手 |
+| 小人キー(無印) | `KobitoKey_right.uf2` | `KobitoKey_left.uf2` | 左手 |
 
 `settings_reset.uf2` は、キーボードに保存してある設定(Bluetooth のつなぎ先も)を消すファームです。
 
@@ -46,7 +46,7 @@ USB は親機の側(上の表)につなぎます。このファームは ZMK Stu
 2. 「コードの読み書き」→「keymap を読み込む」に、今の `config/KobitoKey.keymap` を貼る(ファイルを選んでも、落としても読めます)
 3. キー配置・レイヤーの名前・同時押しが写るので、画面で確かめる
 4. つないでいるなら、上の帯の「キーボードに保存」でそのまま使えます
-5. ファイルにも残すときは、同じ画面の「書き出す」で出てきたファイルを、Fork したこのリポジトリの同じ名前のファイルに貼って push
+5. ファイルにも残すときは、同じ画面の「書き出す」で出てきたファイルを、Fork したこのリポジトリの同じ名前のファイルに貼って push(keymap は、超・改なら `config/KobitoKeyChoKai.keymap`、無印なら `config/KobitoKey.keymap`)
 
 - 自分で作ったマクロや長押し(behaviors)も、書き出すファイルに入ります。ただし、キーボードに入れるまではその動きがキーボードに無いので、そのキーは手順5でファームを作り直して入れてから使えます。
 - トラックボールの速さなどは読み込みません。読み込んだあと「トラックボール」の画面で合わせてください。
@@ -81,6 +81,16 @@ BASE の短押しは QWERTY。長押しで入るレイヤーは次のとおり�
 
 同時押し: 英数(12+13)・かな(16+17)・Esc(0+1)・Tab(10+11)・BLE接続(32+37 を押している間)。
 7〜11 は、コビトコネクトの「レイヤーを足す」用の空きです。
+
+## ファイルの置き場所
+
+| 機種 | keymap | 左右の設定(overlay・conf) |
+|---|---|---|
+| 超小人キー・小人キー改 | `config/KobitoKeyChoKai.keymap` | `config/boards/shields/KobitoKeyChoKai/` |
+| 小人キー(無印) | `config/KobitoKey.keymap` | `config/boards/shields/KobitoKey/` |
+
+超小人キーと小人キー改は、キーと親指の基板の配線が同じなので、同じファイルを使います。
+小人キー改は、ビルドのときに `config/snippets/kobitokey-kai/` を足して、Bluetooth の名前を変え、ジェスチャーパッドを外しています。
 
 ## 手元でビルドする
 

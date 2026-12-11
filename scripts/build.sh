@@ -3,7 +3,7 @@
 #   手元:   scripts/local-build.sh が docker でこれを呼ぶ
 #   GitHub: .github/workflows/build.yml がこれを呼ぶ
 #
-# 使い方: build.sh <対象>...   対象 = cho | kai | std | reset | all | log
+# 使い方: build.sh <対象>...   対象 = cho | kai | muji | reset | all | log
 #   WS  … west のワークスペース(この中に config/ がある)。既定 /workspace
 #   OUT … できた .uf2 を置く所。既定 /output
 #
@@ -18,7 +18,7 @@ WS="${WS:-/workspace}"
 OUT="${OUT:-/output}"
 [ $# -gt 0 ] || set -- all
 targets=()
-for t in "$@"; do [ "$t" = all ] && targets+=(cho kai std reset) || targets+=("$t"); done
+for t in "$@"; do [ "$t" = all ] && targets+=(cho kai muji reset) || targets+=("$t"); done
 mkdir -p "$OUT"
 
 cd "$WS"
@@ -62,26 +62,26 @@ build_one() {
 for target in "${targets[@]}"; do
   case "$target" in
     cho)   # 超小人キー: 右手が親機(コビトコネクトは右手の USB)
-      build_one KobitoKey_cho_right "KobitoKey_right rgbled_adapter" kobitokey-connect-usb
-      build_one KobitoKey_cho_left  "KobitoKey_left rgbled_adapter"
+      build_one KobitoKeyCho_right "KobitoKeyChoKai_right rgbled_adapter" kobitokey-connect-usb
+      build_one KobitoKeyCho_left  "KobitoKeyChoKai_left rgbled_adapter"
       ;;
     kai)   # 小人キー改: 超と同じで、ジェスチャーパッドだけ止める(snippet kobitokey-kai)
-      build_one KobitoKey_kai_right "KobitoKey_right rgbled_adapter" "kobitokey-connect-usb;kobitokey-kai"
-      build_one KobitoKey_kai_left  "KobitoKey_left rgbled_adapter" kobitokey-kai
+      build_one KobitoKeyKai_right "KobitoKeyChoKai_right rgbled_adapter" "kobitokey-connect-usb;kobitokey-kai"
+      build_one KobitoKeyKai_left  "KobitoKeyChoKai_left rgbled_adapter" kobitokey-kai
       ;;
-    std)   # 小人キー(無印): 左手が親機(コビトコネクトは左手の USB)
-      build_one KobitoKey_std_left  "KobitoKeyStd_left rgbled_adapter" kobitokey-connect-usb
-      build_one KobitoKey_std_right "KobitoKeyStd_right rgbled_adapter"
+    muji)  # 小人キー(無印): 左手が親機(コビトコネクトは左手の USB)
+      build_one KobitoKey_left  "KobitoKey_left rgbled_adapter" kobitokey-connect-usb
+      build_one KobitoKey_right "KobitoKey_right rgbled_adapter"
       ;;
     reset) # 設定を消す(左右どちらにも)
       build_one settings_reset settings_reset
       ;;
     log)   # 調べもの用: USB にログを出す超の左右(コビトコネクトの USB とは同時に使えない)
-      build_one KobitoKey_cho_right-logging "KobitoKey_right rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
-      build_one KobitoKey_cho_left-logging  "KobitoKey_left rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
+      build_one KobitoKeyCho_right-logging "KobitoKeyChoKai_right rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
+      build_one KobitoKeyCho_left-logging  "KobitoKeyChoKai_left rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
       ;;
     *)
-      echo "Usage: $0 [cho|kai|std|reset|all|log]..." >&2
+      echo "Usage: $0 [cho|kai|muji|reset|all|log]..." >&2
       exit 2
       ;;
   esac
