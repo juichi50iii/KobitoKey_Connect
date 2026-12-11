@@ -1,5 +1,5 @@
 # コビトコネクト(設定ページ)を USB でつなぐ。右手はいつもこれでビルドする
-# (V154 で ZMK Studio の窓口を閉じた。USB のシリアルは1本で、ログ版とは同居できない)。
+# (ZMK Studio の窓口は閉じてある。USB のシリアルは1本で、ログ版とは同居できない)。
 name: kobitokey-connect-usb
 append:
   DTS_EXTRA_CPPFLAGS: -DZMK_BEHAVIORS_KEEP_ALL

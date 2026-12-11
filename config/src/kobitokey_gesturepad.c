@@ -25,9 +25,9 @@
 #endif
 
 #include "kobitokey_gesturepad.h"
-/* V163: 親機のパッドが何か送ったら、動作確認の見張りへ知らせる(右手=親機のパッドだけ。左手のパッドは位置で届く) */
+/* 親機のパッドが何か送ったら、動作確認の見張りへ知らせる(右手=親機のパッドだけ。左手のパッドは位置で届く) */
 #include <zephyr/sys/atomic.h>
-#include <kobitokey_watch.h> /* V170: 電極の見張り(左手も使う) */
+#include <kobitokey_watch.h> /* 電極の見張り(左手も使う) */
 #if IS_ENABLED(CONFIG_KOBITOKEY_WATCH)
 #define WATCH_PAD() kobitokey_watch_pad(0)
 #else
@@ -38,7 +38,7 @@
 #include "kobitokey_haptic.h"
 #include "kobitokey_prefs.h"
 #if IS_ENABLED(CONFIG_KOBITOKEY_SLEEP)
-#include <kobitokey_sleep.h> /* V152: touching the pad counts as using the keyboard (ZMK does not see it) */
+#include <kobitokey_sleep.h> /* touching the pad counts as using the keyboard (ZMK does not see it) */
 #endif
 /* Pad buzzes from the settings page (kobitokey_prefs), starting from Kconfig. */
 #define PAD_HAP_LOCK (kobitokey_prefs()->hap_pad_lock)
@@ -206,7 +206,7 @@ static bool gp_free; /* 下(gp_count の近く)で使う。ここでは LED を�
 
 static void gesturepad_indicator_set(bool on, uint8_t color)
 {
-    /* V141: ロックなしのパッド(レイヤーごとの1区画)は、開いても LED を区画の色にしない。
+    /* ロックなしのパッド(レイヤーごとの1区画)は、開いても LED を区画の色にしない。
      * レイヤーを変えて使うので、レイヤーの色のままで分かる。 */
     if (on && gp_free) {
         return;
@@ -387,8 +387,7 @@ static const uint8_t gp_def_color[GESTUREPAD_ZONE_COUNT] = {
  */
 static uint8_t gp_count = GESTUREPAD_ZONE_COUNT;
 /*
- * V139(ユーザー「1区画を選んだ時だけ発動するようにしてあげよ！2区画以上なら絶対にまず区画を
- * 選ぶ必要があるから」): レイヤーごとのパッドで区画が1つのときは、ロックなし。触れたら
+ * レイヤーごとのパッドで区画が1つのときは、ロックなし。触れたら
  * すぐその区画が使える。区画が2つ以上なら、今まで通り長押し(とスライド)で区画を選ぶ。
  * 全体のパッドはいつも今まで通り。
  */
@@ -1280,7 +1279,7 @@ static void gesturepad_read_work_handler(struct k_work *work)
         gesturepad_prime_last_ms = tv;
     }
 
-    /* V139: ロックなしのパッド: 触れたらすぐ開く(合図の振動なし、解除の動きも飲み込まない)。 */
+    /* ロックなしのパッド: 触れたらすぐ開く(合図の振動なし、解除の動きも飲み込まない)。 */
     if (gp_free && !gesturepad_armed && gesturepad_guard_over && gesturepad_last_position >= 0) {
         LOG_INF("gesturepad: free pad; open at %d", gesturepad_last_position);
         gesturepad_arm_at(gesturepad_last_position, 0);
@@ -1660,10 +1659,9 @@ static int gesturepad_write_retry(uint8_t reg, const uint8_t *buf, size_t len)
 }
 
 /*
- * V170: 動作確認の「電極の見張り」。
+ * 動作確認の「電極の見張り」。
  *
- * ユーザー「パッドのロックを解除しないと確認できないのはどうかと思う。パッド基板との接点は5つだから、
- * そのどれが反応してないかを確認できるようにして欲しい」。
+ * パッドのロックを解除しなくても、パッド基板との接点(5つ)のどれが反応していないかを確かめられるように。
  * 設定ページが見張りを頼んでいる間だけ(5秒、頼み直しで延びる)、ロックとは関係なく、チップの
  * センサーごとの差分カウント(DIFFERENCE_COUNT、16個)を GP_WATCH_POLL_MS ごとに読み、しきい値を
  * 超えているセンサーをビットにして知らせる。スライダーの5本(SLD10〜14、ピン 9〜13)は CS の番号を
@@ -2027,7 +2025,7 @@ static struct gp_side gp_def[2], gp_live[2], gp_saved[2];
 static bool gp_defs_done, gp_loaded;
 
 /*
- * V138(ユーザー「レイヤーごとのパッド」): レイヤーごとのパッドの枠。lp1 はレイヤー+1
+ * レイヤーごとのパッドの枠。lp1 はレイヤー+1
  * (0 は空き)。区画のキーはいつも自分で持つ(own = 1)。目盛り・長押し・タップは全体の値。
  */
 #define GP_LSLOTS KOBITOKEY_PAD_LAYER_SLOTS
@@ -2095,7 +2093,7 @@ static void gp_make_defs(void) {
 }
 
 /*
- * V145: レイヤーごとのパッドの最初の値(キーマップの gesture_layers)。子ノード1つが1枠(1区画)。
+ * レイヤーごとのパッドの最初の値(キーマップの gesture_layers)。子ノード1つが1枠(1区画)。
  * ページで保存した値(kcpad/l)があれば、そちらが優先。「最初の値に戻す」でここへ戻る。
  */
 #if DT_NODE_EXISTS(DT_NODELABEL(gesture_layers))
@@ -2175,7 +2173,7 @@ static void gp_side_layout(const struct gp_side *g, uint8_t *l) {
     sys_put_le16(g->dtap, t + 5);
 }
 
-/* V138: いま効いているレイヤーから下へ探して、最初に枠があったもの。無ければ -1。 */
+/* いま効いているレイヤーから下へ探して、最初に枠があったもの。無ければ -1。 */
 static int gp_layer_slot(int side) {
     for (int l = ZMK_KEYMAP_LAYERS_LEN - 1; l > 0; l--) {
         if (!zmk_keymap_layer_active(l)) {
@@ -2407,7 +2405,7 @@ int kobitokey_pad_write(int side, const uint8_t *in, size_t len) {
     return 0;
 }
 
-/* ----- V138: レイヤーごとのパッド ----- */
+/* ----- レイヤーごとのパッド ----- */
 
 int kobitokey_pad_layer_read(int slot, uint8_t *out, size_t max) {
     if (slot < 0 || slot >= GP_LSLOTS || max < 4) {
@@ -2595,7 +2593,7 @@ static bool gp_loaded_fp_found;
 static bool gp_have_saved;
 
 /*
- * V138: 左手は「全体のパッド」(右手から届いて覚えるもの)と、「今のレイヤーのパッド」
+ * 左手は「全体のパッド」(右手から届いて覚えるもの)と、「今のレイヤーのパッド」
  * (右手がレイヤーの変わり目に送る。覚えない)を別に持って、後者があればそちらを使う。
  * 形が変わったときだけ入れ替える(開いていたら閉じる)。
  */

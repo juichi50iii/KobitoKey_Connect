@@ -9,7 +9,7 @@
  * The keymap itself is ZMK's: bindings are changed with
  * zmk_keymap_set_layer_binding_at_idx() and kept with
  * zmk_keymap_save_changes(), the same calls ZMK Studio uses. Studio's own ways
- * in (Bluetooth, USB) are closed since V154: this is the only way in.
+ * in (Bluetooth, USB) are closed: this is the only way in.
  *
  * Saved changes outrank the keymap file -- that is what made Studio a pain:
  * edit the file, flash it, and the old saved keys are still there. So a
@@ -71,17 +71,17 @@
  *   0x1C LAYER_COUNT    count -> use slots 0..count-1 (the spare ones are the keymap's
  *                       status = "reserved" layers); kept by SAVE
  *   0x1D PAD_LAYER      slot -> slot, slots, layer+1 (0 empty), side, count, then count x
- *                       zone (mode, unlock, colour, 3 x key(10)) (V138, kobitokey_pad.h)
+ *                       zone (mode, unlock, colour, 3 x key(10)) (kobitokey_pad.h)
  *   0x1E PAD_LAYER_ZONE_SET slot, zone, mode, unlock, colour, 3 x key(10) -> staged
  *   0x1F PAD_LAYER_SET  slot, layer+1 (0 to empty it), side, count -> in use; kept by SAVE
  *
  *   0x21 CLICK_LOCK     -> drag lock ms(2), 0 = off, buttons(1: bit 0 left, 1 right,
- *                       2 middle; V282) (V279; a firmware without it answers "unknown op")
+ *                       2 middle) (a firmware without it answers "unknown op")
  *   0x22 CLICK_LOCK_SET ms(2) [buttons(1), kept as is when left out] -> used at once;
  *                       kept by SAVE
  *   0x23 HOLD_TAP_TERM  -> tapping term ms(2) of every hold-tap (&mt, &lt ...), 0 = the
  *                       firmware's own (200), then quick-tap(2): 0 = firmware's own (200),
- *                       1 = off, else ms (V284/V286; needs the ZMK patch to take effect)
+ *                       1 = off, else ms (needs the ZMK patch to take effect)
  *   0x24 HOLD_TAP_TERM_SET ms(2), 0 or 100..1000 [quick-tap(2), 0 / 1 / 50..1000; kept as
  *                       is when left out] -> used at once; kept by SAVE
  *
@@ -124,12 +124,12 @@
 #endif
 
 #if IS_ENABLED(CONFIG_KOBITOKEY_SLEEP)
-#include <kobitokey_sleep.h> /* V152: the page using it counts as using the keyboard */
+#include <kobitokey_sleep.h> /* the page using it counts as using the keyboard */
 #endif
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
-#include <kobitokey_click_lock.h> /* V279 drag lock */
+#include <kobitokey_click_lock.h> /* drag lock */
 #endif
-#include <kobitokey_hold_tap_term.h> /* V284 tapping term */
+#include <kobitokey_hold_tap_term.h> /* tapping term */
 #if IS_ENABLED(CONFIG_KOBITOKEY_WATCH)
 #include <kobitokey_watch.h>
 #endif
@@ -174,10 +174,10 @@ enum {
     KC_OP_PAD_LAYER = 0x1D,
     KC_OP_PAD_LAYER_ZONE_SET = 0x1E,
     KC_OP_PAD_LAYER_SET = 0x1F,
-    KC_OP_WATCH = 0x20, /* V163: 動作確認の見張り [0x20, 1 頼む / 0 止める] → [いま効いているレイヤー] */
-    KC_OP_CLICK_LOCK = 0x21,     /* V279 */
+    KC_OP_WATCH = 0x20, /* 動作確認の見張り [0x20, 1 頼む / 0 止める] → [いま効いているレイヤー] */
+    KC_OP_CLICK_LOCK = 0x21,     /* ドラッグロック */
     KC_OP_CLICK_LOCK_SET = 0x22,
-    KC_OP_HOLD_TAP_TERM = 0x23,  /* V284 */
+    KC_OP_HOLD_TAP_TERM = 0x23,  /* 長押し・連打の判定時間 */
     KC_OP_HOLD_TAP_TERM_SET = 0x24,
 };
 
@@ -409,7 +409,7 @@ static int layers_in_order(void) {
 #if IS_ENABLED(CONFIG_KOBITOKEY_HAPTIC) && IS_ENABLED(CONFIG_ZMK_SPLIT) &&                       \
     IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 /*
- * V175(ユーザー「左手も振動させられる??」): KC_OP_BUZZ の5バイト目 bit1 で左手も鳴らす。
+ * KC_OP_BUZZ の5バイト目 bit1 で左手も鳴らす。
  * 左手へは、長押しの手ごたえと同じ hap_tick 経由(左右の間は behavior を名前で呼ぶ口しか無い)。
  * 左手のファームはそのままでよい。分割リンクへは work から送る。
  */
@@ -865,7 +865,7 @@ static void handle(const uint8_t *req, uint16_t len) {
             break;
         }
         const uint16_t gap = len >= 4 ? sys_get_le16(req + 2) : 0;
-        /* V175: 5バイト目 = 鳴らす手(bit0 右・bit1 左)。無ければ右だけ(前と同じ) */
+        /* 5バイト目 = 鳴らす手(bit0 右・bit1 左)。無ければ右だけ(前と同じ) */
         const uint8_t sides = len >= 5 ? req[4] : 1;
         if (sides & 1) {
             if (gap) {

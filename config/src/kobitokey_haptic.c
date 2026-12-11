@@ -539,7 +539,7 @@ static void haptic_play_boot_pattern(void)
     size_t n = 0;
 
 #if IS_ENABLED(CONFIG_KOBITOKEY_SLEEP)
-    /* V152: 眠りからキーで起きたときは鳴らさない(ユーザー指定) */
+    /* 眠りからキーで起きたときは鳴らさない */
     if (kobitokey_sleep_woke()) {
         return;
     }
@@ -1011,7 +1011,7 @@ static void kobitokey_haptic_vbus_changed(bool connected)
 #endif
 
 
-/* V134: 右手が決める「左のボールで鳴らすか」。入れた直後は鳴らす。 */
+/* 右手が決める「左のボールで鳴らすか」。入れた直後は鳴らす。 */
 static atomic_t local_ball_on = ATOMIC_INIT(1);
 
 void kobitokey_haptic_set_local_ball(bool on)

@@ -9,7 +9,7 @@
  */
 #include <input/processors.dtsi>
 #include <behaviors/rgbled_widget.dtsi>
-/* V278: ZMK の動きは、キーマップで使っていないと消される(/omit-if-no-ref/)。コビトコネクトで
+/* ZMK の動きは、キーマップで使っていないと消される(/omit-if-no-ref/)。コビトコネクトで
  * Caps Word・ワンショット・送り先の切り替え・書き込みモードなどを後から割り当てられるよう、全部残す */
 #define ZMK_BEHAVIORS_KEEP_ALL
 #include <behaviors.dtsi>
@@ -109,7 +109,7 @@
 
 / {
     /*
-     * V145: レイヤーごとのパッドの最初の値(コビトコネクトの「このレイヤーだけ」と同じ)。
+     * レイヤーごとのパッドの最初の値(コビトコネクトの「このレイヤーだけ」と同じ)。
      * 子ノード1つが、1つのレイヤーの片手のパッド(いつも1区画・ロックなし)。最大6つ。
      *   layer = そのレイヤーの番号、side = "right" / "left"
      *   mode / bindings / unlock / led-color は gesture_right の zone と同じ書き方
@@ -171,7 +171,7 @@
             bindings = <&kp TAB>;
         };
 
-        /* V145: 32+37 を押している間、BLE接続のレイヤー(6)。 */
+        /* 32+37 を押している間、BLE接続のレイヤー(6)。 */
         combo_ble {
             timeout-ms = <50>;
             key-positions = <32 37>;
@@ -347,14 +347,14 @@
     };
 };
 
-/* V279 ドラッグロック(設定): 左クリックを決まった時間より長く押すと、離しても押したまま。
+/* ドラッグロック(設定): 左クリックを決まった時間より長く押すと、離しても押したまま。
  * 次に左クリックを押すと離れる。オフ(0 ms)が最初の値で、コビトコネクトのトラックボールの画面で
  * オンにする(src/kobitokey_click_lock.c)。クリックの入力(&mkp)の通り道に挟む。 */
 / {
     kc_click_lock: kc_click_lock {
         compatible = "kobitokey,input-processor-click-lock";
         #input-processor-cells = <0>;
-        /* V292: 最初の値。押したままになるまでの ms(0 = オフ)と、効くボタン(1 左 / 2 右 / 4 中 の和)。
+        /* 最初の値。押したままになるまでの ms(0 = オフ)と、効くボタン(1 左 / 2 右 / 4 中 の和)。
          * ここを変えたファームを入れると、ページで保存した分は捨ててこの値になる */
         lock-ms = <0>;
         buttons = <1>;

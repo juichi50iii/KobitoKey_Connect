@@ -1,4 +1,4 @@
-/* V156: 無印の小人キー。配線は公開版(juichi50iii/KobitoKey_QWERTY v1.0.1)のまま */
+/* 無印の小人キー。配線は公開版(juichi50iii/KobitoKey_QWERTY v1.0.1)のまま */
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <dt-bindings/zmk/input_transform.h>
 #include "KobitoKeyStd-layouts.dtsi"

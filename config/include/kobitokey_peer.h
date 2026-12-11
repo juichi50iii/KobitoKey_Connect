@@ -16,7 +16,7 @@
 enum {
     KC_PEER_PREFS = 0, /* kobitokey_prefs */
     KC_PEER_PAD = 1,   /* the left pad's zones and timings */
-    KC_PEER_PADL = 2,  /* V138: the left pad's zones for the layer now on (not kept) */
+    KC_PEER_PADL = 2,  /* the left pad's zones for the layer now on (not kept) */
 };
 #define KC_PEER_KINDS 3
 

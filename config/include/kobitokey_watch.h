@@ -2,7 +2,7 @@
 
 #include <stdbool.h>
 
-/* V163: 動作確認の見張り(kobitokey_watch.c)。 */
+/* 動作確認の見張り(kobitokey_watch.c)。 */
 
 /* 見張りを頼む(5秒続く。続けるには頼み直す)/ 止める */
 void kobitokey_watch_set(bool on);
@@ -11,7 +11,7 @@ int kobitokey_watch_layer(void);
 /* 親機のパッドが何かを送った(side 0 右) */
 void kobitokey_watch_pad(int side);
 
-/* V170: パッドの電極の見張り(16個のセンサーのうち、触れているもののビット)。
+/* パッドの電極の見張り(16個のセンサーのうち、触れているもののビット)。
  * 左手の分は、位置 KOBITOKEY_PAD_WATCH_FIRST_POSITION + 番号 の押した/離したで右手に届く */
 #include <stdint.h>
 #define KOBITOKEY_PAD_WATCH_FIRST_POSITION 60

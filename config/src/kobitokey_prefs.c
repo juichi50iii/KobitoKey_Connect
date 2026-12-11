@@ -89,7 +89,7 @@ static void tidy(struct kobitokey_prefs *p) {
     p->charging &= 7;
     p->charged &= 7;
     p->by_distance = !!p->by_distance;
-    p->sleep_min = MIN(p->sleep_min, KOBITOKEY_SLEEP_CODE_MAX); /* V287: 121〜125 は時間(kobitokey_sleep_minutes) */
+    p->sleep_min = MIN(p->sleep_min, KOBITOKEY_SLEEP_CODE_MAX); /* 121〜125 は時間(kobitokey_sleep_minutes) */
     p->cool_min = CLAMP(p->cool_min, 20, 1000);
     p->cool_max = CLAMP(p->cool_max, p->cool_min, 2000);
     p->fast_speed = MAX(p->fast_speed, p->slow_speed + 1);
@@ -102,7 +102,7 @@ static uint32_t fingerprint(void) {
         h = (h ^ b[i]) * 16777619u;
     }
 #if IS_ENABLED(CONFIG_ZMK_SPLIT) && !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-    /* The left kept broken pad buzzes (0) from the V124 link; a reflash of
+    /* The left kept broken pad buzzes (0) from an older link; a reflash of
      * the left now drops what it saved, and the right sends them again. */
     h = (h ^ 0x7e) * 16777619u;
 #endif
@@ -231,7 +231,7 @@ void kobitokey_prefs_to_wire(const struct kobitokey_prefs *p, uint8_t *o) {
 #if IS_ENABLED(CONFIG_KOBITOKEY_SLEEP)
     o[13] = KOBITOKEY_PREFS_SLEEP_BIT | p->sleep_min;
 #else
-    o[13] = 0; /* V288: 眠りの機能が無い(ページは「電源を切る」の欄を出さない) */
+    o[13] = 0; /* 眠りの機能が無い(ページは「電源を切る」の欄を出さない) */
 #endif
     sys_put_le16(p->cool_min, o + 14);
     sys_put_le16(p->cool_max, o + 16);

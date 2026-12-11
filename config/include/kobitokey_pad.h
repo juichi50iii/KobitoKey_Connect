@@ -23,7 +23,7 @@ int kobitokey_pad_write(int side, const uint8_t *in, size_t len);
 bool kobitokey_pad_unsaved(void);
 
 /*
- * V138: レイヤーごとのパッド(右手だけが持つ)。枠は KOBITOKEY_PAD_LAYER_SLOTS 個。
+ * レイヤーごとのパッド(右手だけが持つ)。枠は KOBITOKEY_PAD_LAYER_SLOTS 個。
  * 1枠は「どのレイヤーの・どちらのパッド」と区画(数・動き方・解除・色・キー3つ)。
  * 目盛り・長押し・タップの数字は全体のものを使う。
  * 今いちばん上で効いているレイヤーから下へ探して、最初に枠があったものを使う。

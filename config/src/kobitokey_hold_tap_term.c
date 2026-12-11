@@ -1,5 +1,5 @@
 /*
- * V284(ユーザーが次の作業に「長押しの判定時間」を選んだ): 長押しを付けたキー(&mt・&lt・
+ * 長押しを付けたキー(&mt・&lt・
  * Space の lt2_space_repeat など、ZMK の hold-tap 全部)の、タップと長押しの境目の時間を
  * コビトコネクトから変える。
  *
@@ -9,12 +9,12 @@
  * から読む。0 のときは devicetree の値(このファームはどれも 200ms)。
  * ZMK 側は弱い参照なので、パッチの無いビルドでも通る(そのときこの値は効かない)。
  *
- * V286(ユーザーが次に「連打の判定時間」を選んだ): quick-tap の時間も同じ道で変える。
+ * 連打の判定時間: quick-tap の時間も同じ道で変える。
  * タップしてからこの時間内に同じキーを押さえると、長押しにならずタップの連打になる。
  * 保存の値: 0 = devicetree の値(このファームは 200ms)、1 = 使わない、50〜1000 = ms。
  * ZMK に渡す kobitokey_hold_tap_quick_ms は 0 = devicetree、-1 = 使わない、他は ms。
  *
- * V292(ユーザー「よろ！」= 長押し・ドラッグロックにも指紋を): キー配置・ボールなどと同じく
+ * 指紋: キー配置・ボールなどと同じく
  * 「ファイルが勝つ」。保存のときに、ファームの hold-tap 全部の tapping-term-ms と quick-tap-ms
  * から取った指紋(FNV-1a)も kcht/fp に書き、起動時に今のファームの指紋と違えば(または
  * 指紋が無ければ)保存してあった時間を捨てる。コードで時間を変えたファームを入れると
@@ -31,7 +31,7 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-/* V292: ファームの hold-tap の時間(指紋のもと)。プロパティが無いものは -1 */
+/* ファームの hold-tap の時間(指紋のもと)。プロパティが無いものは -1 */
 #define HT_DEFAULTS(n) DT_PROP_OR(n, tapping_term_ms, -1), DT_PROP_OR(n, quick_tap_ms, -1),
 static const int32_t ht_defaults[] = {DT_FOREACH_STATUS_OKAY(zmk_behavior_hold_tap, HT_DEFAULTS) 0};
 
@@ -117,7 +117,7 @@ int kobitokey_hold_tap_term_reset(void) {
     return settings_delete("kcht/v");
 }
 
-/* V292: 読んだ値は commit で指紋を確かめてから使う */
+/* 読んだ値は commit で指紋を確かめてから使う */
 static uint16_t loaded_ms, loaded_quick;
 static bool loaded_any;
 static uint32_t loaded_fp;
@@ -154,7 +154,7 @@ static int cb_commit(void) {
         saved_quick = loaded_quick;
         quick_apply(loaded_quick);
     } else {
-        /* コードの時間が変わった(か、指紋の無い V284〜V291 の保存): ファイルの値を使う */
+        /* コードの時間が変わった(か、指紋の無い前のファームの保存): ファイルの値を使う */
         LOG_INF("hold-tap times changed in the firmware: dropping saved ones");
         settings_delete("kcht/v");
         settings_delete("kcht/q");

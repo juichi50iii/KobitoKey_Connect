@@ -47,7 +47,7 @@ static uint16_t req_len, req_got;
 static uint8_t state; /* 0 sync, 1 len lo, 2 len hi, 3 body */
 static uint8_t ans[KC_ANS_MAX + 3];
 
-/* V163: 返事と、頼まれていない知らせ(kobitokey_watch.c)の2か所から積むので、積むときは鍵をかける
+/* 返事と、頼まれていない知らせ(kobitokey_watch.c)の2か所から積むので、積むときは鍵をかける
  * (箱が混ざらないように、1つの箱は丸ごと積むか、積まない) */
 static struct k_spinlock tx_lock;
 
@@ -64,7 +64,7 @@ static void answer(void) {
     uart_irq_tx_enable(uart_dev);
 }
 
-/* V163: 頼まれていない知らせを1つ送る。入りきらないときは捨てる(返事の邪魔をしない) */
+/* 頼まれていない知らせを1つ送る。入りきらないときは捨てる(返事の邪魔をしない) */
 void kobitokey_connect_usb_event(const uint8_t *b, uint16_t n) {
     uint8_t f[3 + 8];
     if (n > sizeof(f) - 3) {
@@ -84,7 +84,7 @@ void kobitokey_connect_usb_event(const uint8_t *b, uint16_t n) {
     }
 }
 
-/* V153: a request cut short (the page closed, the cable came out, stray bytes)
+/* a request cut short (the page closed, the cable came out, stray bytes)
  * used to leave this waiting for the rest of its body, eating every later
  * request as that body: the keyboard looked silent until a reboot (the power
  * switch does not reboot it while USB powers it). The page sends a request in

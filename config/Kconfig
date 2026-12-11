@@ -1078,7 +1078,7 @@ config KOBITOKEY_SLEEP
     default y
     depends on ZMK_SLEEP && KOBITOKEY_PREFS
     help
-      V152 (kobitokey_sleep.c). ZMK's own sleep time is fixed at build time,
+      (kobitokey_sleep.c). ZMK's own sleep time is fixed at build time,
       so set CONFIG_ZMK_IDLE_SLEEP_TIMEOUT very large and let this count
       instead. Only a key wakes it; it then starts up again without the
       start-up buzz. Never while on USB.
@@ -1108,7 +1108,7 @@ config KOBITOKEY_WATCH
     default y
     depends on KOBITOKEY_CONNECT_USB && (!ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL)
     help
-      V163 (kobitokey_watch.c). While the page asks (renewed every few
+      (kobitokey_watch.c). While the page asks (renewed every few
       seconds), key presses, ball movement and the central's pad send small
       unasked frames over the USB connection.
 

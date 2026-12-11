@@ -6,7 +6,7 @@
  *
  * 1種類 22 バイトを3回に分ける。1回に 8 バイト(param1 の上3バイト・param2・
  * 位置の1バイト)。位置は Bluetooth の分割リンクでは1バイトしか届かない
- * (zmk_split_run_behavior_data の position が uint8_t)。V124 までは4バイト
+ * (zmk_split_run_behavior_data の position が uint8_t)。前は4バイト
  * 詰めていて、残りの3バイトが左手で 0 になっていた。
  * param1 の下1バイト: bit0-1 何回目(0〜2)、bit2 KEEP、bit3 DEFAULTS、bit4-5 種類。
  */
@@ -61,7 +61,7 @@ static void peer_call(uint8_t head, const uint8_t *b) {
 
 /*
  * 1回ずつ間を空けて送る。続けて6回送ると、左手で1種類まるごと届かないことが
- * あった(V125、左手のパッドの振動が直らない)。種類ごとに「次に送る中身」を
+ * あった(左手のパッドの振動が直らなかった)。種類ごとに「次に送る中身」を
  * 1つだけ持ち、送っている途中に新しいのが来たら、その次に送る。
  */
 #define PEER_GAP_MS 40
@@ -112,7 +112,7 @@ static void peer_tx_fn(struct k_work *work) {
 }
 
 /*
- * V170: 左手のパッドの電極の見張りを頼む/止める。設定の箱とは別の、1回きりの呼び出し
+ * 左手のパッドの電極の見張りを頼む/止める。設定の箱とは別の、1回きりの呼び出し
  * (頭の「何回目」を使われていない 3 にする。中身の1バイト目が 1 頼む / 0 止める)。
  * ページは2秒ごとに頼み直すので、頼むほうは1.5秒に1回まで(左手は5秒続く)。
  */
@@ -175,7 +175,7 @@ __weak void kobitokey_pad_watch(bool on) {}
 
 static void peer_in(uint32_t param1, uint32_t param2, uint32_t position) {
     const uint8_t head = param1 & 0xff, kind = PEER_KIND(head), part = PEER_PART_OF(head);
-    if (part == 3) { /* V170: パッドの電極の見張り(右手の kobitokey_peer_watch) */
+    if (part == 3) { /* パッドの電極の見張り(右手の kobitokey_peer_watch) */
         kobitokey_pad_watch(((param1 >> 8) & 1) != 0);
         return;
     }

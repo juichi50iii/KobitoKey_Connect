@@ -39,7 +39,7 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
 {
     ARG_UNUSED(event);
 
-    /* V134: 右手から「左のボールで鳴らすか」が届いたとき。振動はしない。 */
+    /* 右手から「左のボールで鳴らすか」が届いたとき。振動はしない。 */
     if (binding->param2 == KOBITOKEY_HAPTIC_BALL_CMD) {
         kobitokey_haptic_set_local_ball(binding->param1 != 0);
         return ZMK_BEHAVIOR_OPAQUE;

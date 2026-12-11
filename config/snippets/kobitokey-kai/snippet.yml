@@ -1,4 +1,4 @@
-# V177: 小人キー改(後付け親指基板 KobitoKey_retrofit_oya)。超と同じ機種(KobitoKey)・同じ配線で、
+# 小人キー改(後付け親指基板 KobitoKey_retrofit_oya)。超と同じ機種(KobitoKey)・同じ配線で、
 # ジェスチャーパッドだけ無い。パッドのチップ(CY8CMBR3106S)の節を止めると、
 # CONFIG_KOBITOKEY_GESTUREPAD が切れて、ページは「改」と見分ける(features の bit1 が立たない)。
 name: kobitokey-kai

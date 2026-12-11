@@ -23,8 +23,8 @@ struct kobitokey_prefs {
     uint8_t hap_pad_lock;
     uint8_t hap_pad_flick;
     uint8_t by_distance;  /* scroll buzz per distance rolled, not per speed */
-    uint8_t sleep_min;    /* V152: minutes untouched before sleeping; 0 = never (kobitokey_sleep.c).
-                           * V287: 121..125 = 3, 4, 6, 8, 12 hours (kobitokey_sleep_minutes) */
+    uint8_t sleep_min;    /* minutes untouched before sleeping; 0 = never (kobitokey_sleep.c).
+                           * 121..125 = 3, 4, 6, 8, 12 hours (kobitokey_sleep_minutes) */
     uint16_t cool_min;    /* ms between buzzes when rolling fast */
     uint16_t cool_max;    /* ... and slow */
     uint16_t slow_speed;  /* counts per second */
@@ -32,10 +32,10 @@ struct kobitokey_prefs {
 };
 
 #define KOBITOKEY_PREFS_WIRE 22
-/* V152: byte 13 of the wire is 0x80 | sleep_min. The bit tells a firmware that
+/* byte 13 of the wire is 0x80 | sleep_min. The bit tells a firmware that
  * knows the sleep timer (older ones send and expect 0 there). */
 #define KOBITOKEY_PREFS_SLEEP_BIT 0x80
-/* V287: sleep_min above 120 stands for hours (121 = 3 h ... 125 = 12 h). An older
+/* sleep_min above 120 stands for hours (121 = 3 h ... 125 = 12 h). An older
  * firmware clamps it to 120, i.e. two hours, which is the nearest it can do. */
 #define KOBITOKEY_SLEEP_CODE_MAX 125
 

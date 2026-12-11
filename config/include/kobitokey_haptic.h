@@ -26,7 +26,7 @@ void kobitokey_haptic_double(uint8_t effect, uint16_t gap_ms);
 void kobitokey_haptic_usb_acknowledge(void);
 
 /*
- * 左手のボールで刻みを鳴らすかどうか(V134)。役割を知っている右手が決めて、
+ * 左手のボールで刻みを鳴らすかどうか。役割を知っている右手が決めて、
  * hap_tick の param2 にこの印、param1 に 0/1 を入れて左手へ送る。
  * 左手は入れた直後は「鳴らす」(前と同じ)。
  */

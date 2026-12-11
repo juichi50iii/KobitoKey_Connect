@@ -26,7 +26,7 @@
  * that the layer waits until the ball has rested for require-prior-idle-ms
  * and then moves again.
  *
- * And one for keys on the layer (V208): pressing a key the layer keeps stops
+ * And one for keys on the layer: pressing a key the layer keeps stops
  * the clock, so a held click or drag never loses the layer under it, and
  * letting go starts the full time again. Before, only the ball restarted the
  * time, so a click made after resting the ball could land just as the layer

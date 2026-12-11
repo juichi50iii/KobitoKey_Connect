@@ -10,9 +10,9 @@ zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_HAPTIC_HOLD_TICK src/kobitokey_hol
 # 実体が要る。
 zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_HAPTIC src/behavior_haptic_tick.c)
 zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_VBUS_SENSE src/kobitokey_vbus.c)
-# V279 ドラッグロック(設定)。マウスを使う機種(超改・無印)すべて。クリックは central で処理される
+# ドラッグロック(設定)。マウスを使う機種(超改・無印)すべて。クリックは central で処理される
 zephyr_library_sources_ifdef(CONFIG_ZMK_POINTING src/kobitokey_click_lock.c)
-# LED の差し込み(ページのレイヤー色など)。超改は VBUS_SENSE と一緒、無印(V157)は LED の部品があれば
+# LED の差し込み(ページのレイヤー色など)。超改は VBUS_SENSE と一緒、無印は LED の部品があれば
 if(CONFIG_KOBITOKEY_VBUS_SENSE OR CONFIG_RGBLED_WIDGET)
   zephyr_library_sources(src/kobitokey_rgbled_hook.c)
 endif()
@@ -23,7 +23,7 @@ zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_PREFS src/kobitokey_prefs.c)
 zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_PREFS src/behavior_prefs_sync.c)
 zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_SLEEP src/kobitokey_sleep.c)
 zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_CONNECT src/kobitokey_connect.c)
-zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_CONNECT src/kobitokey_hold_tap_term.c)  # V284 長押しの判定時間
+zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_CONNECT src/kobitokey_hold_tap_term.c)  # 長押しの判定時間
 zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_CONNECT_USB src/kobitokey_connect_usb.c)
 # ジェスチャーパッドだけは、モジュールのライブラリではなく app ターゲットに積む。
 #
@@ -35,7 +35,7 @@ zephyr_library_sources_ifdef(CONFIG_KOBITOKEY_CONNECT_USB src/kobitokey_connect_
 # ソースより前に並ぶ(zmk-rgbled-widget も同じやり方で本体より前にいる)。
 # 自動で入るレイヤー(MOUSE)も app に積む。キーマップより先に「このキーで抜けるか」を
 # 決めないと、抜けるキーが上のレイヤーのまま打たれてしまう(ZMK の temp_layer も app にいる)。
-# V163: 動作確認の見張りは、同時押し・パッドが位置のイベントをつかむ前に拾うので、それより前に積む
+# 動作確認の見張りは、同時押し・パッドが位置のイベントをつかむ前に拾うので、それより前に積む
 if(CONFIG_KOBITOKEY_WATCH)
   target_sources(app PRIVATE src/kobitokey_watch.c)
   target_include_directories(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/include)

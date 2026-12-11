@@ -1,5 +1,5 @@
 /*
- * V163: 動作確認の「見張り」。
+ * 動作確認の「見張り」。
  *
  * 設定ページの試し打ち(動作確認)は、ブラウザに届いたキーから場所を推測していた。それだと
  * 届かないキー(接続の切り替え・&none・MO だけ・パッド)は確かめられず、左右に同じキーが
@@ -12,7 +12,7 @@
  *     [0xF0][2][ボール 0 右 / 1 左]          ボールが動いた(1つのボールにつき 0.12 秒に1回まで)
  *     [0xF0][3][パッド 0 右]                 右手(親機)のパッドが何かを送った
  *     [0xF0][4][レイヤー]                    いちばん上で効いているレイヤーが変わった
- *     [0xF0][5][パッド 0 右 / 1 左][下位][上位]  V170: パッドの電極(センサー16個)のうち触れているもの
+ *     [0xF0][5][パッド 0 右 / 1 左][下位][上位]  パッドの電極(センサー16個)のうち触れているもの
  *                                            (ロックと関係なく。左手の分は位置 60〜75 で届く)
  *
  * キーの知らせは、同時押し(kobitokey_combo.c)やパッド(kobitokey_gesturepad.c)が位置の
@@ -48,7 +48,7 @@ __weak void kobitokey_peer_watch(bool on) {}
 
 void kobitokey_watch_set(bool on) {
     atomic_set(&until_ms, on ? (atomic_val_t)(k_uptime_get_32() + WATCH_KEEP_MS) : 0);
-    kobitokey_pad_watch(on); /* V170: 電極の見張りも一緒に(右手のパッド・左手のパッド) */
+    kobitokey_pad_watch(on); /* 電極の見張りも一緒に(右手のパッド・左手のパッド) */
     kobitokey_peer_watch(on);
 }
 
@@ -84,7 +84,7 @@ static int watch_key_listener(const zmk_event_t *eh) {
     if (!ev) {
         return ZMK_EV_EVENT_BUBBLE;
     }
-    /* V170: 左手のパッドの電極(位置 60〜75)。キーとしては知らせない(右手の gesturepad_left が飲み込む) */
+    /* 左手のパッドの電極(位置 60〜75)。キーとしては知らせない(右手の gesturepad_left が飲み込む) */
     if (ev->source != ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL &&
         ev->position >= KOBITOKEY_PAD_WATCH_FIRST_POSITION &&
         ev->position < KOBITOKEY_PAD_WATCH_FIRST_POSITION + KOBITOKEY_PAD_WATCH_SENSORS) {

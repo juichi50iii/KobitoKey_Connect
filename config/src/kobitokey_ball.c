@@ -532,8 +532,7 @@ static void resolve(int side, struct resolved *r) {
     r->scroll_y = PICK(KOBITOKEY_BALL_OV_SCROLL_Y, scroll_y, b->scroll_y);
     r->tick = PICK(KOBITOKEY_BALL_OV_TICK, tick, b->tick);
 #undef PICK
-    /* V135(ユーザー「baseが例えばスクロール＋振動なしに切り替えた時に、他のレイヤーに
-     * 反映できてないせいで振動が入っちゃう」): ボールが「下と同じ」のレイヤーは、
+    /* ボールが「下と同じ」のレイヤーは、
      * 振動のオフも役割をくれたレイヤーに従う。自分で役割を持つレイヤーは自分の値。 */
     r->hap_off = live_layers[own->mode == KOBITOKEY_BALL_INHERIT ? r->from : r->top].haptic_off;
 }
@@ -543,7 +542,7 @@ static void resolve(int side, struct resolved *r) {
  * inverted X for the cursor, nothing for scrolling, X and Y for keys; the
  * left ball sits the other way round, so each of those flips once more.
  *
- * V157: the mounting differs by model, so it is given as which axes the
+ * the mounting differs by model, so it is given as which axes the
  * cursor flips (mount-invert, bit0 X / bit1 Y, <right left>); left out, it is
  * the KobitoKey above (right 1, left 2). Scroll is the cursor with X flipped
  * once more, keys the cursor with Y flipped once more, which is exactly what
@@ -577,7 +576,7 @@ static void buzz(int side, const struct resolved *r, int32_t v) {
 }
 
 /*
- * V134(ユーザー「左手のトラックボールをカーソルにしたとしても、振動が入るね」):
+ * 左のボールで「刻み」の振動を鳴らすか。
  * 左のボールの振動は左手が自分で鳴らしている(kobitokey_haptic.c の input
  * callback)。左手はボールの役割を知らないので、カーソルでも鳴っていた。
  * 役割を決めているのはここ(右手)なので、「鳴らしてよいか」をここで決めて、

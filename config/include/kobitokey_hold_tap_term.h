@@ -1,8 +1,8 @@
 /*
- * V284 長押しの判定時間(hold-tap の tapping term)。&mt・&lt など長押しを付けたキー全部に
+ * 長押しの判定時間(hold-tap の tapping term)。&mt・&lt など長押しを付けたキー全部に
  * 効く。コビトコネクトから変える(0 = ファームの値 = 200ms)。ZMK 側は
  * patches/zmk-hold-tap-runtime-term.patch がこの値を読む。
- * V286: 連打の判定時間(quick-tap)も。タップしてからこの時間内に同じキーを押さえると、
+ * 連打の判定時間(quick-tap)も。タップしてからこの時間内に同じキーを押さえると、
  * 長押しにならずタップの連打になる。0 = ファームの値(200ms)、1 = 使わない、50〜1000 = ms。
  */
 #pragma once

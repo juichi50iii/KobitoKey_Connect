@@ -1,5 +1,5 @@
 /*
- * V152: 触らないと眠る(スリープのタイマー)。kobitokey_sleep.c を参照。
+ * 触らないと眠る(スリープのタイマー)。kobitokey_sleep.c を参照。
  */
 #pragma once
 
