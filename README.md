@@ -2,7 +2,7 @@
 
 小人キー(無印)・小人キー改・超小人キーの3機種のファームを、1つの ZMK の設定から作ります。
 キー配置・レイヤー・同時押し・トラックボール・パッドなどの設定は、ブラウザのページ「コビトコネクト」から、
-USB か Bluetooth でつないで変えられます(ファームを作り直さなくて大丈夫です)。
+USB でつないで変えられます(Android は Bluetooth でも。ファームを作り直さなくて大丈夫です)。
 
 コビトコネクト: https://juichi50iii.github.io/kobito-connect/
 
@@ -35,8 +35,10 @@ Bluetooth に出てくる名前は、超小人キーが「Cho KobitoKey」、小
 
 ### 3. コビトコネクトでつなぐ
 
-Chrome・Edge などのブラウザでコビトコネクトを開き、「USBでつなぐ」か「Bluetoothでつなぐ」。
-USB は親機の側(上の表)につなぎます。このファームは ZMK Studio には対応していません(コビトコネクトを使ってください)。
+パソコン(Mac・Windows)では、Chrome か Edge でコビトコネクトを開き、「USBでつなぐ」。
+USB のケーブルは親機の側(上の表)につなぎます。Mac・Windows のブラウザは、キーボードに Bluetooth ではつなげません。
+Android の Chrome では、「Bluetoothでつなぐ」でつなげます。iPhone・iPad では使えません。
+このファームは ZMK Studio には対応していません(コビトコネクトを使ってください)。
 
 ## 今の keymap を移す
 
