@@ -935,6 +935,13 @@ uint16_t kobitokey_connect_handle(const uint8_t *req, uint16_t len, uint8_t *out
     return n;
 }
 
+static bool ble_ev_on; /* ページが知らせを頼んでいる */
+
+static void ev_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value) {
+    ARG_UNUSED(attr);
+    ble_ev_on = value == BT_GATT_CCC_NOTIFY;
+}
+
 static ssize_t rpc_read(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
                         uint16_t len, uint16_t offset) {
     return bt_gatt_attr_read(conn, attr, buf, len, offset, resp, resp_len);
@@ -956,7 +963,41 @@ static ssize_t rpc_write(struct bt_conn *conn, const struct bt_gatt_attr *attr, 
 
 BT_GATT_SERVICE_DEFINE(kobitokey_connect_svc, BT_GATT_PRIMARY_SERVICE(BT_UUID_DECLARE_128(KC_SVC_UUID)),
                        BT_GATT_CHARACTERISTIC(BT_UUID_DECLARE_128(KC_RPC_UUID),
-                                              BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE,
+                                              BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE |
+                                                  BT_GATT_CHRC_NOTIFY,
                                               BT_GATT_PERM_READ_ENCRYPT |
                                                   BT_GATT_PERM_WRITE_ENCRYPT,
-                                              rpc_read, rpc_write, NULL));
+                                              rpc_read, rpc_write, NULL),
+                       BT_GATT_CCC(ev_ccc_changed,
+                                   BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT));
+
+/*
+ * 動作確認の知らせを Bluetooth でも送る(kobitokey_watch.c が USB と同じ箱を渡してくる)。
+ *
+ * 前は USB だけで、Bluetooth でつないだページでは動作確認が効かなかった。返事と同じ口に
+ * 「知らせ」を足し、ページが知らせを頼んだ(CCC を書いた)つながりにだけ送る。
+ * 知らせはキーやボールの処理の中から来るので、そこでは列に積むだけにして、送るのは
+ * システムのワークキューで。Bluetooth が詰まっても、キーやボールを待たせない。
+ */
+#define BLE_EV_MAX 7
+K_MSGQ_DEFINE(ble_ev_q, BLE_EV_MAX + 1, 16, 1);
+
+static void ble_ev_work_fn(struct k_work *work) {
+    ARG_UNUSED(work);
+    uint8_t f[BLE_EV_MAX + 1];
+    while (k_msgq_get(&ble_ev_q, f, K_NO_WAIT) == 0) {
+        (void)bt_gatt_notify(NULL, &kobitokey_connect_svc.attrs[2], f + 1, f[0]);
+    }
+}
+static K_WORK_DEFINE(ble_ev_work, ble_ev_work_fn);
+
+void kobitokey_connect_ble_event(const uint8_t *b, uint16_t n) {
+    if (!ble_ev_on || n == 0 || n > BLE_EV_MAX) {
+        return;
+    }
+    uint8_t f[BLE_EV_MAX + 1] = {(uint8_t)n};
+    memcpy(f + 1, b, n);
+    if (k_msgq_put(&ble_ev_q, f, K_NO_WAIT) == 0) { /* 入りきらないときは捨てる */
+        k_work_submit(&ble_ev_work);
+    }
+}

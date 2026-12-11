@@ -39,6 +39,13 @@
 #define EV_MARK 0xF0
 
 void kobitokey_connect_usb_event(const uint8_t *b, uint16_t n);
+void kobitokey_connect_ble_event(const uint8_t *b, uint16_t n);
+
+/* 同じ知らせを USB と Bluetooth の両方へ。Bluetooth は、ページが知らせを頼んだつながりにだけ届く */
+static void emit(const uint8_t *b, uint16_t n) {
+    kobitokey_connect_usb_event(b, n);
+    kobitokey_connect_ble_event(b, n);
+}
 
 static atomic_t until_ms; /* 見張りの終わる時刻(0 = 見張っていない) */
 
@@ -61,7 +68,7 @@ int kobitokey_watch_layer(void) { return zmk_keymap_highest_layer_active(); }
 
 static void send3(uint8_t kind, uint8_t a, int b) {
     uint8_t f[4] = {EV_MARK, kind, a, (uint8_t)b};
-    kobitokey_connect_usb_event(f, b < 0 ? 3 : 4);
+    emit(f, b < 0 ? 3 : 4);
 }
 
 /* ----- キー ----- */
@@ -75,7 +82,7 @@ void kobitokey_watch_pad_mask(int side, uint16_t mask) {
     pad_mask[side] = mask;
     if (watching()) {
         uint8_t f[5] = {EV_MARK, 5, (uint8_t)side, (uint8_t)mask, (uint8_t)(mask >> 8)};
-        kobitokey_connect_usb_event(f, sizeof(f));
+        emit(f, sizeof(f));
     }
 }
 
