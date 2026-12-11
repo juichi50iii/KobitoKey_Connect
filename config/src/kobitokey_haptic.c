@@ -617,6 +617,78 @@ static void haptic_calibration_survey(void)
 #endif
 
 
+/*
+ * 立ち直り。
+ *
+ * 設定を書くのは起動のときの一度きりなので、あとでチップが自分でリセットすると
+ * (電圧が一瞬下がる・通信が乱れる)、待機に戻ったまま「鳴らせ」を黙って捨て続ける。
+ * 前はそれに気づけず、キーボードをリセットするまで右手の振動が入らなかった。
+ * そこで鳴らす前にモードを1回読み、待機に戻っていたら(読めなければ)、起動と同じ
+ * 設定を書き直してから鳴らす。鳴らす書き込みが失敗したときも同じ。
+ * ここは振動のスレッドなので、詰まってもボールやキーは巻き込まない。
+ */
+static uint8_t cal_comp, cal_bemf, cal_fb;   /* 起動の自動較正で決まった値 */
+static bool cal_saved;
+static int64_t last_recover_ms;
+
+static void haptic_save_calibration(void)
+{
+    uint8_t c, b, f;
+
+    if (drv_read(DRV_REG_A_CAL_COMP, &c) == 0 && drv_read(DRV_REG_A_CAL_BEMF, &b) == 0 &&
+        drv_read(DRV_REG_FEEDBACK, &f) == 0) {
+        cal_comp = c;
+        cal_bemf = b;
+        cal_fb = f;
+        cal_saved = true;
+    }
+}
+
+static int haptic_recover(void)
+{
+    const int64_t now = k_uptime_get();
+    int ret;
+
+    /* 直らないときに、鳴らすたびにバスを叩き続けない */
+    if (last_recover_ms != 0 && now - last_recover_ms < 1000) {
+        return -EBUSY;
+    }
+    last_recover_ms = now;
+
+    LOG_WRN("Haptic driver lost its setup; bringing it up again");
+    (void)i2c_recover_bus(haptic_i2c.bus);
+    haptic_enable_set(true);
+    k_sleep(K_MSEC(HAPTIC_ENABLE_SETTLE_MS));
+
+    ret = haptic_bring_up(false);
+    if (ret == 0 && cal_saved) {
+        ret = drv_write(DRV_REG_A_CAL_COMP, cal_comp);
+        if (ret == 0) {
+            ret = drv_write(DRV_REG_A_CAL_BEMF, cal_bemf);
+        }
+        if (ret == 0) {
+            ret = drv_write(DRV_REG_FEEDBACK, cal_fb);
+        }
+    }
+    if (ret != 0) {
+        LOG_ERR("Haptic recovery failed (%d)", ret);
+    }
+    return ret;
+}
+
+/* 鳴らせる状態か。待機に戻っていたら立ち直らせる */
+static bool haptic_check(void)
+{
+    uint8_t mode;
+
+    if (drv_read(DRV_REG_MODE, &mode) == 0 &&
+        (mode & (DRV_MODE_STANDBY | 0x07)) == DRV_MODE_INTERNAL_TRIG) {
+        return true;
+    }
+    return haptic_recover() == 0;
+}
+
+
 static void haptic_setup_work_handler(struct k_work *work)
 {
     int ret;
@@ -639,6 +711,7 @@ static void haptic_setup_work_handler(struct k_work *work)
         return;
     }
 
+    haptic_save_calibration();
     haptic_ready = true;
 
 #if CONFIG_KOBITOKEY_HAPTIC_CAL_SURVEY > 0
@@ -656,24 +729,24 @@ static void haptic_play_work_handler(struct k_work *work)
 
     ARG_UNUSED(work);
 
-    if (effect == 0 || !haptic_ready) {
+    if (effect == 0 || !haptic_ready || !haptic_check()) {
         return;
     }
 
-    if (gap_ms > 0) {
-        /* 同じエフェクトを、間を空けて2回。内蔵の2連打は間隔が固定なので、
-         * 起動のパターンと同じく、波形スロットに待ちを挟んで組む。 */
-        const uint8_t slots[] = {
-            effect,
-            DRV_WAIT(MIN(gap_ms, DRV_WAIT_MAX_MS)),
-            effect,
-        };
+    /* 同じエフェクトを、間を空けて2回。内蔵の2連打は間隔が固定なので、
+     * 起動のパターンと同じく、波形スロットに待ちを挟んで組む。 */
+    const uint8_t two[] = {
+        effect,
+        DRV_WAIT(MIN(gap_ms, DRV_WAIT_MAX_MS)),
+        effect,
+    };
+    const uint8_t one[] = { effect };
+    const uint8_t *slots = gap_ms > 0 ? two : one;
+    const size_t n = gap_ms > 0 ? ARRAY_SIZE(two) : ARRAY_SIZE(one);
 
-        (void)drv_play(slots, ARRAY_SIZE(slots));
-        return;
+    if (drv_play(slots, n) != 0 && haptic_recover() == 0) {
+        (void)drv_play(slots, n);   /* 書き込みが失敗したら、立ち直ってもう一度 */
     }
-
-    (void)drv_play_effect(effect);
 }
 
 
