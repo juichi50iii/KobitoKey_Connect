@@ -16,7 +16,7 @@ USB でつないで変えられます(Android は Bluetooth でも。ファー�
 
 | 機種 | 右手 | 左手 | 親機(コビトコネクトの USB をつなぐ側) |
 |---|---|---|---|
-| 超小人キー | `KobitoKeyCho_right.uf2` | `KobitoKeyCho_left.uf2` | 右手 |
+| 超小人キー | `ChoKobitoKey_right.uf2` | `ChoKobitoKey_left.uf2` | 右手 |
 | 小人キー改 | `KobitoKeyKai_right.uf2` | `KobitoKeyKai_left.uf2` | 右手 |
 | 小人キー(無印) | `KobitoKey_right.uf2` | `KobitoKey_left.uf2` | 左手 |
 

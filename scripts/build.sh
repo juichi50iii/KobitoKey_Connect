@@ -62,8 +62,8 @@ build_one() {
 for target in "${targets[@]}"; do
   case "$target" in
     cho)   # 超小人キー: 右手が親機(コビトコネクトは右手の USB)
-      build_one KobitoKeyCho_right "KobitoKeyChoKai_right rgbled_adapter" kobitokey-connect-usb
-      build_one KobitoKeyCho_left  "KobitoKeyChoKai_left rgbled_adapter"
+      build_one ChoKobitoKey_right "KobitoKeyChoKai_right rgbled_adapter" kobitokey-connect-usb
+      build_one ChoKobitoKey_left  "KobitoKeyChoKai_left rgbled_adapter"
       ;;
     kai)   # 小人キー改: 超と同じで、ジェスチャーパッドだけ止める(snippet kobitokey-kai)
       build_one KobitoKeyKai_right "KobitoKeyChoKai_right rgbled_adapter" "kobitokey-connect-usb;kobitokey-kai"
@@ -77,8 +77,8 @@ for target in "${targets[@]}"; do
       build_one settings_reset settings_reset
       ;;
     log)   # 調べもの用: USB にログを出す超の左右(コビトコネクトの USB とは同時に使えない)
-      build_one KobitoKeyCho_right-logging "KobitoKeyChoKai_right rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
-      build_one KobitoKeyCho_left-logging  "KobitoKeyChoKai_left rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
+      build_one ChoKobitoKey_right-logging "KobitoKeyChoKai_right rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
+      build_one ChoKobitoKey_left-logging  "KobitoKeyChoKai_left rgbled_adapter" zmk-usb-logging "$WS/config/logging.conf"
       ;;
     *)
       echo "Usage: $0 [cho|kai|muji|reset|all|log]..." >&2
