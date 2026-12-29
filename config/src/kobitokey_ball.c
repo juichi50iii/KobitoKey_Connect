@@ -399,7 +399,9 @@ static int ball_settings_set(const char *name, size_t len, settings_read_cb read
         loaded_rot_found = read_cb(cb_arg, loaded_rot, sizeof(loaded_rot)) == sizeof(loaded_rot);
     } else if (settings_name_steq(name, "fp", NULL) && len == sizeof(loaded_fp)) {
         loaded_fp_found = read_cb(cb_arg, &loaded_fp, sizeof(loaded_fp)) == sizeof(loaded_fp);
-    } else if (name[0] == 'l' && settings_name_next(name, &next) == 0) {
+    } else if (name[0] == 'l' && settings_name_next(name, &next) > 0 && !next) {
+        /* settings_name_next gives the length of this part of the name; next is
+         * NULL when nothing follows it */
         int l = atoi(name + 1);
         if (l >= 0 && l < LAYERS && len == sizeof(loaded_layers[l])) {
             loaded_layer_found[l] =
